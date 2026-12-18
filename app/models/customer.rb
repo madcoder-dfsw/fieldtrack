@@ -1,4 +1,6 @@
 class Customer < ApplicationRecord
+  has_many :jobs, dependent: :restrict_with_error
+
   validates :name, :phone, :address, presence: true
 
   validates :name, length: { maximum: 150 }

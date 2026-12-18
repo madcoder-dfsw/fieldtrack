@@ -18,3 +18,6 @@
     <dd><%= simple_format(@customer.notes.presence || "No notes") %></dd>
   </dl>
 </section>
+
+<%= link_to "Book job for this customer",
+      new_job_path(customer_id: @customer.id) %>

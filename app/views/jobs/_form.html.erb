@@ -1,0 +1,56 @@
+<%= form_with model: job do |form| %>
+  <% if job.errors.any? %>
+    <div role="alert">
+      <h2>Please correct the following errors:</h2>
+      <ul>
+        <% job.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :title, "Job title" %>
+    <%= form.text_field :title,
+          required: true,
+          placeholder: "e.g. Kitchen plumbing repair" %>
+  </div>
+
+  <div>
+    <%= form.label :customer_id, "Customer" %>
+    <%= form.collection_select :customer_id,
+          @customers, :id, :name,
+          { prompt: "Select a customer" },
+          { required: true } %>
+    <%= link_to "Add customer", new_customer_path %>
+  </div>
+
+  <div>
+    <%= form.label :technician_id, "Assigned technician" %>
+    <%= form.collection_select :technician_id,
+          @technicians, :id, :name,
+          { prompt: "Select a technician" },
+          { required: true } %>
+  </div>
+
+  <div>
+    <%= form.label :scheduled_start, "Appointment start" %>
+    <%= form.datetime_local_field :scheduled_start, required: true %>
+  </div>
+
+  <div>
+    <%= form.label :scheduled_end, "Appointment end" %>
+    <%= form.datetime_local_field :scheduled_end, required: true %>
+  </div>
+
+  <div>
+    <%= form.label :description, "Service details" %>
+    <%= form.text_area :description, rows: 4 %>
+  </div>
+
+  <p>Appointment times are shown in the business time zone.</p>
+
+  <%= form.submit job.new_record? ? "Book job" : "Save changes" %>
+  <%= link_to "Cancel", jobs_path %>
+<% end %>

@@ -9,6 +9,7 @@ Rails.application.routes.draw do
   get "owner", to: "dashboard#owner", as: :owner_dashboard
 
   resources :customers, except: :destroy
+  resources :jobs, except: :destroy
 
   get "up" => "rails/health#show", as: :rails_health_check
 end

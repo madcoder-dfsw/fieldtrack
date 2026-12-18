@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_134144) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_134959) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -23,6 +23,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_134144) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_customers_on_name"
+  end
+
+  create_table "jobs", force: :cascade do |t|
+    t.bigint "customer_id", null: false
+    t.bigint "technician_id", null: false
+    t.string "title", null: false
+    t.text "description"
+    t.datetime "scheduled_start", null: false
+    t.datetime "scheduled_end", null: false
+    t.string "status", default: "scheduled", null: false
+    t.text "completion_notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["customer_id"], name: "index_jobs_on_customer_id"
+    t.index ["scheduled_start"], name: "index_jobs_on_scheduled_start"
+    t.index ["status"], name: "index_jobs_on_status"
+    t.index ["technician_id", "scheduled_start"], name: "index_jobs_on_technician_id_and_scheduled_start"
+    t.index ["technician_id"], name: "index_jobs_on_technician_id"
+    t.check_constraint "scheduled_end > scheduled_start", name: "jobs_valid_time_range"
+    t.check_constraint "status::text = ANY (ARRAY['scheduled'::character varying, 'en_route'::character varying, 'in_progress'::character varying, 'completed'::character varying, 'cancelled'::character varying]::text[])", name: "jobs_valid_status"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -45,5 +65,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_134144) do
     t.check_constraint "role = ANY (ARRAY[0, 1, 2])", name: "users_valid_role"
   end
 
+  add_foreign_key "jobs", "customers"
+  add_foreign_key "jobs", "users", column: "technician_id"
   add_foreign_key "sessions", "users"
 end

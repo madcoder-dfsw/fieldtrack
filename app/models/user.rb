@@ -1,4 +1,6 @@
 class User < ApplicationRecord
+  has_many :assigned_jobs, class_name: "Job", foreign_key: :technician_id, dependent: :restrict_with_error
+
   has_secure_password
 
   has_many :sessions, dependent: :destroy

@@ -1,0 +1,50 @@
+<section>
+  <div class="page-header">
+    <h1>Jobs</h1>
+    <%= link_to "Book job", new_job_path %>
+  </div>
+
+  <% if @jobs.any? %>
+    <table>
+      <thead>
+        <tr>
+          <th>Job</th>
+          <th>Customer</th>
+          <th>Technician</th>
+          <th>Appointment</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <% @jobs.each do |job| %>
+          <tr>
+            <td><%= link_to job.title, job %></td>
+            <td><%= job.customer.name %></td>
+            <td><%= job.technician.name %></td>
+            <td>
+              <%= job.scheduled_start.strftime("%b %d, %I:%M %p") %>
+              –
+              <%= job.scheduled_end.strftime("%b %d, %I:%M %p") %>
+            </td>
+            <td>
+              <%= job.status.humanize %>
+              <% if job.overdue? %>
+                <strong>Overdue</strong>
+              <% end %>
+            </td>
+            <td>
+              <% if job.scheduled? %>
+                <%= link_to "Edit", edit_job_path(job) %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p>No jobs booked yet.</p>
+    <%= link_to "Book your first job", new_job_path %>
+  <% end %>
+</section>

@@ -1,0 +1,37 @@
+<section>
+  <h1><%= @job.title %></h1>
+
+  <p>Status: <strong><%= @job.status.humanize %></strong></p>
+
+  <% if @job.scheduled? %>
+    <%= link_to "Edit job", edit_job_path(@job) %>
+  <% end %>
+
+  <%= link_to "Back to jobs", jobs_path %>
+
+  <dl>
+    <dt>Customer</dt>
+    <dd><%= link_to @job.customer.name, @job.customer %></dd>
+
+    <dt>Phone</dt>
+    <dd><%= @job.customer.phone %></dd>
+
+    <dt>Service address</dt>
+    <dd><%= @job.customer.address %></dd>
+
+    <dt>Assigned technician</dt>
+    <dd><%= @job.technician.name %></dd>
+
+    <dt>Appointment start</dt>
+    <dd><%= @job.scheduled_start.strftime("%b %d, %Y at %I:%M %p") %></dd>
+
+    <dt>Appointment end</dt>
+    <dd><%= @job.scheduled_end.strftime("%b %d, %Y at %I:%M %p") %></dd>
+
+    <dt>Scheduled duration</dt>
+    <dd><%= @job.duration_minutes %> minutes</dd>
+
+    <dt>Service details</dt>
+    <dd><%= simple_format(@job.description.presence || "No details provided") %></dd>
+  </dl>
+</section>
