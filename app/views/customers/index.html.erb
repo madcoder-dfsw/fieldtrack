@@ -1,0 +1,43 @@
+<section>
+  <div class="page-header">
+    <h1>Customers</h1>
+    <%= link_to "New customer", new_customer_path %>
+  </div>
+
+  <%= form_with url: customers_path, method: :get do |form| %>
+    <%= form.search_field :q,
+          value: params[:q],
+          placeholder: "Search name, email or phone",
+          aria: { label: "Search customers" } %>
+    <%= form.submit "Search" %>
+    <%= link_to "Clear", customers_path %>
+  <% end %>
+
+  <% if @customers.any? %>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Phone</th>
+          <th>Email</th>
+          <th>Address</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <% @customers.each do |customer| %>
+          <tr>
+            <td><%= link_to customer.name, customer %></td>
+            <td><%= customer.phone %></td>
+            <td><%= customer.email.presence || "—" %></td>
+            <td><%= customer.address %></td>
+            <td><%= link_to "Edit", edit_customer_path(customer) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p>No customers found.</p>
+  <% end %>
+</section>

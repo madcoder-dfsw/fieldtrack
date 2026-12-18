@@ -1,0 +1,20 @@
+<section>
+  <h1><%= @customer.name %></h1>
+
+  <%= link_to "Edit customer", edit_customer_path(@customer) %>
+  <%= link_to "Back to customers", customers_path %>
+
+  <dl>
+    <dt>Phone</dt>
+    <dd><%= @customer.phone %></dd>
+
+    <dt>Email</dt>
+    <dd><%= @customer.email.presence || "Not provided" %></dd>
+
+    <dt>Service address</dt>
+    <dd><%= @customer.address %></dd>
+
+    <dt>Internal notes</dt>
+    <dd><%= simple_format(@customer.notes.presence || "No notes") %></dd>
+  </dl>
+</section>

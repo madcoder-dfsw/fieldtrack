@@ -4,4 +4,9 @@
   <p>Welcome, <%= Current.user.name %>.</p>
 
   <p>Manage customers, schedule jobs and coordinate technicians.</p>
+
+  <nav aria-label="Office actions">
+    <%= link_to "View customers", customers_path %>
+    <%= link_to "New customer", new_customer_path %>
+  </nav>
 </section>

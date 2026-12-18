@@ -1,0 +1,40 @@
+<%= form_with model: customer do |form| %>
+  <% if customer.errors.any? %>
+    <div role="alert">
+      <h2>Please correct the following errors:</h2>
+      <ul>
+        <% customer.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :name, "Full name" %>
+    <%= form.text_field :name, required: true %>
+  </div>
+
+  <div>
+    <%= form.label :email %>
+    <%= form.email_field :email %>
+  </div>
+
+  <div>
+    <%= form.label :phone %>
+    <%= form.telephone_field :phone, required: true %>
+  </div>
+
+  <div>
+    <%= form.label :address, "Service address" %>
+    <%= form.text_area :address, required: true, rows: 3 %>
+  </div>
+
+  <div>
+    <%= form.label :notes, "Internal notes" %>
+    <%= form.text_area :notes, rows: 4 %>
+  </div>
+
+  <%= form.submit customer.new_record? ? "Create customer" : "Save changes" %>
+  <%= link_to "Cancel", customers_path %>
+<% end %>
