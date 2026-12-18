@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= content_for(:title) || business_name %></title>
+
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="turbo-refresh-method" content="morph">
+    <meta name="turbo-refresh-scroll" content="preserve">
+
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="public">
+    <header class="public__header">
+      <span class="brand brand--dark"><%= business_name %></span>
+    </header>
+
+    <main class="public__main">
+      <%= yield %>
+    </main>
+
+    <footer class="public__footer">
+      Questions about your appointment? Call us at
+      <%= phone_to business_phone, business_phone %>.
+    </footer>
+  </body>
+</html>

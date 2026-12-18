@@ -1,0 +1,11 @@
+<% content_for :title, "Link not available · #{business_name}" %>
+
+<article class="track">
+  <h1 class="track__headline">This tracking link isn't available</h1>
+
+  <p>
+    The link may have expired or been copied incorrectly. For an update on
+    your appointment, please call us at
+    <%= phone_to business_phone, business_phone %>.
+  </p>
+</article>

@@ -1,0 +1,12 @@
+<% content_for :title, "No access · FieldTrack" %>
+
+<section class="empty">
+  <h1>You don't have access to this page</h1>
+
+  <p>
+    Your account (<%= Current.user.role.humanize.downcase %>) isn't allowed to
+    view or change this. If you think it should be, ask the office.
+  </p>
+
+  <%= link_to "Back to your dashboard", root_path, class: "btn btn--primary" %>
+</section>

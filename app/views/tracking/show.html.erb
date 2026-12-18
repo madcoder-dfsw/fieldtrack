@@ -1,0 +1,54 @@
+<% content_for :title, "Your appointment · #{business_name}" %>
+
+<%# While the job is still open the page re-fetches itself every 30 seconds,
+    so a customer who leaves it open sees "on the way" without reloading. %>
+<%= tag.article class: "track",
+      data: (@job.finished? ? {} : { controller: "refresh", refresh_interval_value: 30 }) do %>
+  <p class="track__eyebrow"><%= @job.title %></p>
+
+  <h1 class="track__headline"><%= customer_status_headline(@job) %></h1>
+
+  <% if @job.cancelled? %>
+    <p>
+      If you weren't expecting this, or you'd like to rebook, please call us at
+      <%= phone_to business_phone, business_phone %>.
+    </p>
+  <% else %>
+    <ol class="steps" aria-label="Progress">
+      <% tracking_steps(@job).each do |label, state| %>
+        <li class="steps__item steps__item--<%= state %>" <%= "aria-current=step" if state == "current" %>>
+          <span class="steps__dot" aria-hidden="true"></span>
+          <span class="steps__label"><%= label %></span>
+        </li>
+      <% end %>
+    </ol>
+
+    <dl class="track__details">
+      <div>
+        <dt>Date</dt>
+        <dd><%= long_date(@job.scheduled_start) %></dd>
+      </div>
+
+      <div>
+        <dt>Appointment time</dt>
+        <dd><%= time_window(@job) %></dd>
+      </div>
+    </dl>
+
+    <p class="track__message">
+      <% if @job.scheduled? %>
+        We'll update this page as soon as your technician sets off.
+      <% elsif @job.en_route? %>
+        Your technician has set off and is heading to you now.
+      <% elsif @job.in_progress? %>
+        Your technician has arrived and is working on it.
+      <% else %>
+        All done. Thank you for choosing <%= business_name %>.
+      <% end %>
+    </p>
+  <% end %>
+
+  <% unless @job.finished? %>
+    <p class="track__updated">This page updates by itself. Last checked at <%= clock(Time.current) %>.</p>
+  <% end %>
+<% end %>

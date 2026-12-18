@@ -1,10 +1,1488 @@
 /*
- * This is a manifest file that'll be compiled into application.css.
+ * FieldTrack styles. Plain CSS served by Propshaft: no preprocessor, no build step.
  *
- * With Propshaft, assets are served efficiently without preprocessing steps. You can still include
- * application-wide styles in this file, but keep in mind that CSS precedence will follow the standard
- * cascading order, meaning styles declared later in the document or manifest will override earlier ones,
- * depending on specificity.
- *
- * Consider organizing styles into separate files for maintainability.
+ *  1. Tokens            6. Cards, tiles, tables, badges
+ *  2. Base              7. Schedule board
+ *  3. Layout            8. Technician job cards
+ *  4. Buttons           9. Job page
+ *  5. Forms            10. Owner dashboard charts
+ *                      11. Customer tracking page
+ *                      12. Sign-in
  */
+
+/* 1. Tokens ------------------------------------------------------------- */
+
+:root {
+  color-scheme: light;
+
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --ink: #17202a;
+  --ink-2: #5a6572;
+  --line: #dfe4ea;
+  --line-strong: #c3cad3;
+
+  --brand: #12324a;
+  --accent: #1463d8;
+  --accent-dark: #0f4fb0;
+  --accent-soft: #e1edfd;
+  --danger: #c0282a;
+
+  /* Job status colours: a soft fill, a readable ink, and a strong edge. */
+  --scheduled-bg: #eef1f5;   --scheduled-ink: #3b4756;   --scheduled-edge: #8a96a6;
+  --en-route-bg: #e1edfd;    --en-route-ink: #0f4a96;    --en-route-edge: #257de0;
+  --in-progress-bg: #fff1d6; --in-progress-ink: #7a4b00; --in-progress-edge: #f2a600;
+  --completed-bg: #dff5e3;   --completed-ink: #006c10;   --completed-edge: #0aac23;
+  --cancelled-bg: #f0f0f0;   --cancelled-ink: #666666;
+  --overdue-bg: #fde3e3;     --overdue-ink: #a81f20;     --overdue-edge: #dc3c3d;
+  --late-bg: #ffe9dc;        --late-ink: #9a3d0b;
+
+  /* Charts use one hue: the bars are the data, everything else stays quiet. */
+  --series: #257de0;
+  --series-hover: #1b64be;
+  --series-track: #cce3fd;
+  --axis: #c2c2c2;
+
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(23, 32, 42, 0.06);
+}
+
+/* 2. Base --------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.25;
+}
+
+h1 {
+  font-size: 1.6rem;
+}
+
+h2 {
+  font-size: 1.1rem;
+}
+
+h3 {
+  font-size: 1rem;
+}
+
+p {
+  margin: 0 0 0.75rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+a:hover {
+  color: var(--accent-dark);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+code {
+  background: var(--bg);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+}
+
+.muted {
+  color: var(--ink-2);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 3. Layout ------------------------------------------------------------- */
+
+.topbar {
+  background: var(--brand);
+  color: #ffffff;
+}
+
+.topbar__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 10px 16px;
+}
+
+.brand {
+  color: #ffffff;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: #ffffff;
+}
+
+.brand--dark {
+  color: var(--brand);
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-right: auto;
+}
+
+.nav__link {
+  border-radius: 8px;
+  color: #d5e0ea;
+  padding: 6px 12px;
+  text-decoration: none;
+}
+
+.nav__link:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.nav__link--active {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.topbar__user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.topbar__name {
+  font-size: 0.9rem;
+}
+
+.topbar__role {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  margin-left: 4px;
+  padding: 2px 8px;
+}
+
+.container {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 20px 16px 56px;
+}
+
+.narrow {
+  max-width: 640px;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.page-header p {
+  margin: 4px 0 0;
+}
+
+.page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.breadcrumb {
+  font-size: 0.9rem;
+  margin: 0 0 4px;
+}
+
+.section-title {
+  margin: 28px 0 10px;
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 28px 0 10px;
+}
+
+.section-head .section-title {
+  margin: 0;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.flash {
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+  padding: 10px 14px;
+}
+
+.flash--notice {
+  background: var(--completed-bg);
+  border-color: #a9dfb3;
+  color: var(--completed-ink);
+}
+
+.flash--alert {
+  background: var(--overdue-bg);
+  border-color: #f3b5b5;
+  color: var(--overdue-ink);
+}
+
+.empty {
+  background: var(--surface);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--ink-2);
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.empty h1 {
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+/* 4. Buttons ------------------------------------------------------------ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  padding: 8px 14px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.btn--primary {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.btn--primary:hover {
+  background: var(--accent-dark);
+  color: #ffffff;
+}
+
+.btn--quiet {
+  background: var(--surface);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.btn--quiet:hover {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.btn--danger {
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.btn--small {
+  min-height: 32px;
+  padding: 4px 10px;
+}
+
+/* Thumb-sized: for technicians working on a phone. */
+.btn--big {
+  width: 100%;
+  min-height: 52px;
+  font-size: 1.05rem;
+}
+
+.button_to {
+  margin: 0;
+}
+
+/* 5. Forms -------------------------------------------------------------- */
+
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field--grow {
+  flex: 1 1 260px;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+label,
+legend {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="password"],
+input[type="search"],
+input[type="date"],
+input[type="datetime-local"],
+select,
+textarea {
+  width: 100%;
+  min-height: 42px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  color: var(--ink);
+  font: inherit;
+  padding: 8px 10px;
+}
+
+/* One height for every single-line control, so a row of filters lines up. */
+input:not([type="radio"]):not([type="checkbox"]):not([type="submit"]),
+select {
+  height: 42px;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.hint {
+  color: var(--ink-2);
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.form-errors {
+  background: var(--overdue-bg);
+  border: 1px solid #f3b5b5;
+  border-radius: var(--radius);
+  color: var(--overdue-ink);
+  padding: 12px 14px;
+}
+
+.form-errors h2 {
+  font-size: 1rem;
+}
+
+.form-errors ul {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.filters .field {
+  flex: 1 1 170px;
+}
+
+.filters__actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* The technician picker: one card per technician, showing who is free. */
+.picker {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.picker legend {
+  padding: 0;
+}
+
+.picker__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.picker__option {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  align-items: start;
+  gap: 2px 8px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 400;
+  padding: 10px 12px;
+}
+
+.picker__option:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.picker__option--busy {
+  background: #fff8f1;
+}
+
+.picker__option input {
+  margin-top: 5px;
+}
+
+.picker__name {
+  font-weight: 600;
+}
+
+.picker__status {
+  grid-column: 2;
+  font-size: 0.85rem;
+}
+
+.picker__status--free {
+  color: var(--completed-ink);
+}
+
+.picker__status--busy {
+  color: var(--late-ink);
+  font-weight: 600;
+}
+
+.picker__clash {
+  display: block;
+  font-weight: 400;
+}
+
+/* 6. Cards, tiles, tables, badges --------------------------------------- */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+  padding: 16px;
+}
+
+.card > h2 {
+  margin-bottom: 10px;
+}
+
+.card > :last-child {
+  margin-bottom: 0;
+}
+
+.card--flush {
+  overflow: hidden;
+  padding: 0;
+}
+
+.card--form {
+  max-width: 760px;
+}
+
+.card__header {
+  padding: 14px 16px 10px;
+}
+
+.card__header p {
+  margin: 2px 0 0;
+}
+
+.card__header--row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.attention {
+  border-color: #f3b5b5;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.tile {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 12px 16px;
+}
+
+.tile__label {
+  display: block;
+  color: var(--ink-2);
+  font-size: 0.85rem;
+}
+
+.tile__value {
+  display: block;
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.tile__unit {
+  color: var(--ink-2);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+/* The warning is carried by the icon and label as well as the colour. */
+.tile--alert {
+  background: #fff6f6;
+  border-color: var(--overdue-edge);
+}
+
+.tile--alert .tile__label {
+  color: var(--overdue-ink);
+  font-weight: 600;
+}
+
+.tile--alert .tile__label::before {
+  content: "⚠ ";
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 16px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.table th {
+  background: #fafbfc;
+  color: var(--ink-2);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.table th.num,
+.table td.num {
+  text-align: right;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.badge {
+  display: inline-block;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 2px 10px;
+  white-space: nowrap;
+}
+
+.badge--scheduled {
+  background: var(--scheduled-bg);
+  color: var(--scheduled-ink);
+}
+
+.badge--en-route {
+  background: var(--en-route-bg);
+  color: var(--en-route-ink);
+}
+
+.badge--in-progress {
+  background: var(--in-progress-bg);
+  color: var(--in-progress-ink);
+}
+
+.badge--completed {
+  background: var(--completed-bg);
+  color: var(--completed-ink);
+}
+
+.badge--cancelled {
+  background: var(--cancelled-bg);
+  color: var(--cancelled-ink);
+}
+
+.badge--overdue {
+  background: var(--overdue-bg);
+  color: var(--overdue-ink);
+}
+
+.badge--late {
+  background: var(--late-bg);
+  color: var(--late-ink);
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 3px;
+}
+
+.segmented__item {
+  border-radius: 7px;
+  color: var(--ink);
+  font-size: 0.9rem;
+  padding: 5px 12px;
+  text-decoration: none;
+}
+
+.segmented__item:hover {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.segmented__item--active,
+.segmented__item--active:hover {
+  background: var(--brand);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* 7. Schedule board ----------------------------------------------------- */
+
+.daynav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.daynav__current {
+  display: flex;
+  flex-direction: column;
+  margin: 0 auto 0 4px;
+}
+
+.daynav__jump {
+  display: flex;
+  gap: 8px;
+}
+
+.daynav__jump input {
+  width: auto;
+}
+
+.board-scroll {
+  overflow-x: auto;
+}
+
+/* Wide enough to stay readable; on a narrow screen the board scrolls sideways. */
+.board {
+  min-width: 900px;
+}
+
+.board__row {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  border-bottom: 1px solid var(--line);
+}
+
+.board__row:last-child {
+  border-bottom: 0;
+}
+
+.board__row--head {
+  background: #fafbfc;
+}
+
+.board__tech {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  padding: 6px 12px;
+}
+
+.board__row--head .board__tech {
+  background: #fafbfc;
+}
+
+.board__name {
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.board__count,
+.board__book {
+  font-size: 0.8rem;
+}
+
+.board__count {
+  color: var(--ink-2);
+}
+
+.board__track {
+  position: relative;
+  height: 60px;
+}
+
+.board__track--head {
+  height: 28px;
+}
+
+.board__hour {
+  position: absolute;
+  top: 5px;
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  padding-left: 4px;
+  white-space: nowrap;
+}
+
+.board__gridline {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line);
+}
+
+.board__now {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 2px;
+  background: var(--ink);
+}
+
+/* A job block. The transparent right border leaves a gap between
+   back-to-back jobs so they read as separate. */
+.board__job {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 8px;
+  overflow: hidden;
+  background-clip: padding-box;
+  border-left: 4px solid;
+  border-right: 2px solid transparent;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  line-height: 1.25;
+  padding: 2px 6px;
+  text-decoration: none;
+}
+
+.board__job:hover {
+  filter: brightness(0.96);
+}
+
+.board__job-title,
+.board__job-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.board__job-title {
+  font-weight: 600;
+}
+
+.board__job--scheduled {
+  background-color: var(--scheduled-bg);
+  border-left-color: var(--scheduled-edge);
+  color: var(--scheduled-ink);
+}
+
+.board__job--en-route {
+  background-color: var(--en-route-bg);
+  border-left-color: var(--en-route-edge);
+  color: var(--en-route-ink);
+}
+
+.board__job--in-progress {
+  background-color: var(--in-progress-bg);
+  border-left-color: var(--in-progress-edge);
+  color: var(--in-progress-ink);
+}
+
+.board__job--completed {
+  background-color: var(--completed-bg);
+  border-left-color: var(--completed-edge);
+  color: var(--completed-ink);
+}
+
+/* Declared last so an overdue job looks overdue whatever its status. */
+.board__job--overdue {
+  background-color: var(--overdue-bg);
+  border-left-color: var(--overdue-edge);
+  color: var(--overdue-ink);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 0.8rem;
+  list-style: none;
+  margin: 0;
+  padding: 10px 16px;
+}
+
+.legend__swatch {
+  display: inline-block;
+  width: 16px;
+  height: 14px;
+  border-left: 4px solid;
+  border-radius: 3px;
+  vertical-align: -2px;
+}
+
+/* 8. Technician job cards ----------------------------------------------- */
+
+.job-cards {
+  display: grid;
+  gap: 10px;
+}
+
+.job-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+}
+
+.job-card p {
+  margin-bottom: 6px;
+}
+
+.job-card > :last-child {
+  margin-bottom: 0;
+}
+
+.job-card--focus {
+  border: 2px solid var(--accent);
+}
+
+.job-card--done {
+  opacity: 0.7;
+}
+
+.job-card__when {
+  color: var(--ink-2);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.job-card__title {
+  font-size: 1.1rem;
+  margin-bottom: 4px;
+}
+
+.job-card__title a {
+  color: var(--ink);
+}
+
+.job-card__meta {
+  color: var(--ink-2);
+}
+
+.job-card__links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.day-heading {
+  color: var(--ink-2);
+  margin: 16px 0 8px;
+}
+
+/* 9. Job page ----------------------------------------------------------- */
+
+.job-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.actions {
+  display: grid;
+  gap: 12px;
+  border: 2px solid var(--accent);
+}
+
+.actions > h2,
+.actions > p {
+  margin: 0;
+}
+
+.cancel summary {
+  color: var(--danger);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.cancel .form {
+  margin-top: 12px;
+}
+
+.details {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+}
+
+.details dt {
+  color: var(--ink-2);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.details dd p:last-child {
+  margin-bottom: 0;
+}
+
+.copy {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.copy input {
+  flex: 1;
+  min-width: 0;
+}
+
+.timeline {
+  display: grid;
+  gap: 14px;
+  border-left: 2px solid var(--line);
+  list-style: none;
+  margin: 0 0 0 6px;
+  padding: 0 0 0 16px;
+}
+
+.timeline__item {
+  position: relative;
+  display: grid;
+}
+
+.timeline__item::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: -23px;
+  width: 12px;
+  height: 12px;
+  background: var(--accent);
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+}
+
+.timeline__title {
+  font-weight: 600;
+}
+
+.timeline__meta {
+  color: var(--ink-2);
+  font-size: 0.85rem;
+}
+
+.timeline__note {
+  font-size: 0.9rem;
+}
+
+/* 10. Owner dashboard --------------------------------------------------- */
+
+.team {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.team__row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  border-top: 1px solid var(--line);
+  padding: 10px 16px;
+}
+
+.team__name {
+  font-weight: 600;
+}
+
+.team__progress {
+  color: var(--ink-2);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.feed {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.feed__item {
+  display: grid;
+  gap: 2px;
+}
+
+.feed__time {
+  color: var(--ink-2);
+  font-size: 0.8rem;
+}
+
+/* Completion rate: one ratio against a limit. The track is a lighter step
+   of the same blue as the fill. */
+.meter-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.meter-row__value {
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.meter {
+  flex: 1;
+  height: 12px;
+  overflow: hidden;
+  background: var(--series-track);
+  border-radius: 999px;
+}
+
+.meter__fill {
+  display: block;
+  height: 100%;
+  background: var(--series);
+  border-radius: 999px;
+}
+
+/* Jobs per day: thin single-colour columns on one baseline. Hovering or
+   tabbing to a column shows its figures in the readout at the top left;
+   the same figures are always available in the table underneath. */
+.columns-scroll {
+  overflow-x: auto;
+}
+
+.columns {
+  position: relative;
+  display: flex;
+  min-width: min-content;
+  padding-top: 28px;
+}
+
+.columns__slot {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  min-width: 16px;
+}
+
+.columns__slot:focus-visible {
+  outline-offset: 0;
+}
+
+.columns__plot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  height: 160px;
+  border-bottom: 1px solid var(--axis);
+  padding: 0 3px;
+}
+
+.columns__value {
+  flex-shrink: 0;
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.columns__bar {
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 24px;
+  background: var(--series);
+  border-radius: 4px 4px 0 0;
+}
+
+.columns__slot:hover .columns__bar,
+.columns__slot:focus-visible .columns__bar {
+  background: var(--series-hover);
+}
+
+.columns__label {
+  color: var(--ink-2);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  margin-top: 4px;
+}
+
+.columns__slot:hover::after,
+.columns__slot:focus-visible::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.table-view {
+  margin-top: 12px;
+}
+
+.table-view summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.table-view .table-wrap {
+  margin-top: 8px;
+}
+
+/* Workload: a thin bar per technician with the count at its tip. The right
+   padding leaves room for the number beside the longest bar. */
+.bar-cell {
+  width: 45%;
+  min-width: 200px;
+}
+
+.hbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 32px;
+}
+
+.hbar__fill {
+  flex: 0 0 auto;
+  height: 10px;
+  background: var(--series);
+  border-radius: 0 4px 4px 0;
+}
+
+.hbar__value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 11. Customer tracking page -------------------------------------------- */
+
+.public__header {
+  padding: 20px 16px 12px;
+  text-align: center;
+}
+
+.public__main {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.public__footer {
+  color: var(--ink-2);
+  font-size: 0.9rem;
+  padding: 20px 16px 32px;
+  text-align: center;
+}
+
+.track {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  padding: 24px 20px;
+}
+
+.track__eyebrow {
+  color: var(--ink-2);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.track__headline {
+  font-size: 1.5rem;
+  margin-bottom: 20px;
+}
+
+.track__details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  margin: 20px 0 16px;
+  padding-top: 16px;
+}
+
+.track__details dt {
+  color: var(--ink-2);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.track__details dd {
+  font-weight: 600;
+  margin: 0;
+}
+
+.track__updated {
+  color: var(--ink-2);
+  font-size: 0.8rem;
+  margin: 16px 0 0;
+}
+
+/* Four stages joined by a line. Each stage is labelled, and the current one
+   is larger and bold, so progress never depends on colour alone. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.steps__item {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.steps__item::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 50%;
+  width: 100%;
+  height: 3px;
+  background: var(--line-strong);
+}
+
+.steps__item:first-child::before {
+  display: none;
+}
+
+.steps__dot {
+  position: relative;
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+  background: var(--surface);
+  border: 3px solid var(--line-strong);
+  border-radius: 50%;
+}
+
+.steps__item--done::before,
+.steps__item--current::before {
+  background: var(--accent);
+}
+
+.steps__item--done .steps__dot {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.steps__item--current {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.steps__item--current .steps__dot {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+/* 12. Sign-in ----------------------------------------------------------- */
+
+.auth {
+  display: grid;
+  gap: 16px;
+  max-width: 420px;
+  margin: 5vh auto 0;
+}
+
+.auth .card {
+  margin: 0;
+}
+
+.auth h1 {
+  margin-bottom: 4px;
+}
+
+.auth .form {
+  margin: 16px 0;
+}
+
+.demo-logins {
+  display: grid;
+  gap: 8px;
+}
+
+/* Small screens ---------------------------------------------------------- */
+
+@media (max-width: 860px) {
+  .split,
+  .job-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .team__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .team__state {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 560px) {
+  h1 {
+    font-size: 1.35rem;
+  }
+
+  .topbar__user {
+    margin-left: 0;
+  }
+
+  .table th,
+  .table td {
+    padding: 8px 10px;
+  }
+}

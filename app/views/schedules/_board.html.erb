@@ -1,0 +1,64 @@
+<%# locals: (schedule:, can_book: false) %>
+
+<%# The whiteboard: one row per technician, one block per job, placed along a
+    shared time axis. Positions are percentages worked out by DaySchedule. %>
+<div class="board-scroll">
+  <div class="board">
+    <div class="board__row board__row--head">
+      <div class="board__tech"></div>
+
+      <div class="board__track board__track--head">
+        <% schedule.hours.each do |hour| %>
+          <span class="board__hour" style="left: <%= schedule.offset_percent(hour) %>%"><%= hour.strftime("%-l %p") %></span>
+        <% end %>
+      </div>
+    </div>
+
+    <% schedule.technicians.each do |technician| %>
+      <% jobs = schedule.jobs_for(technician).reject(&:cancelled?) %>
+
+      <div class="board__row">
+        <div class="board__tech">
+          <span class="board__name"><%= technician.name %></span>
+          <span class="board__count"><%= pluralize(jobs.size, "job") %></span>
+
+          <% if can_book %>
+            <%= link_to "+ Book", new_job_path(technician_id: technician.id, date: schedule.date.iso8601),
+                  class: "board__book",
+                  aria: { label: "Book a job for #{technician.name}" },
+                  data: { turbo_frame: "_top" } %>
+          <% end %>
+        </div>
+
+        <div class="board__track">
+          <% schedule.hours.each do |hour| %>
+            <span class="board__gridline" style="left: <%= schedule.offset_percent(hour) %>%"></span>
+          <% end %>
+
+          <% if schedule.now_percent %>
+            <span class="board__now" style="left: <%= schedule.now_percent %>%" title="Now"></span>
+          <% end %>
+
+          <% jobs.each do |job| %>
+            <%= link_to job,
+                  class: class_names("board__job", "board__job--#{job.status.dasherize}", "board__job--overdue": job.overdue?),
+                  style: "left: #{schedule.offset_percent(job.scheduled_start)}%; width: #{schedule.width_percent(job)}%",
+                  title: "#{time_window(job)} · #{job.title} · #{job.customer.name} (#{status_label(job.status)})",
+                  data: { turbo_frame: "_top" } do %>
+              <span class="board__job-title"><%= job.title %></span>
+              <span class="board__job-meta"><%= clock(job.scheduled_start) %> · <%= job.customer.name %></span>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<ul class="legend" aria-label="Status colours">
+  <li><span class="legend__swatch board__job--scheduled"></span> Scheduled</li>
+  <li><span class="legend__swatch board__job--en-route"></span> En route</li>
+  <li><span class="legend__swatch board__job--in-progress"></span> In progress</li>
+  <li><span class="legend__swatch board__job--completed"></span> Completed</li>
+  <li><span class="legend__swatch board__job--overdue"></span> Overdue</li>
+</ul>

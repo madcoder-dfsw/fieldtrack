@@ -1,3 +1,12 @@
-<h1>Edit job</h1>
+<% content_for :title, "Edit job · FieldTrack" %>
 
-<%= render "form", job: @job %>
+<div class="page-header">
+  <div>
+    <h1>Edit job</h1>
+    <p class="muted">Change the time or technician to reschedule or reassign.</p>
+  </div>
+</div>
+
+<div class="card card--form">
+  <%= render "form", job: @job %>
+</div>

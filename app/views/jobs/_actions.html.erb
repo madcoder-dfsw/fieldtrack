@@ -1,0 +1,62 @@
+<%# locals: (job:, available:) %>
+
+<section class="card actions" id="actions">
+  <h2><%= Current.user.technician? ? "Next step" : "Update this job" %></h2>
+
+  <% unless Current.user.technician? %>
+    <p class="muted">
+      <%= job.technician.name %> normally updates this from the field. Use
+      these if they call in. The history records who made each change.
+    </p>
+  <% end %>
+
+  <% (available & %w[en_route in_progress]).each do |status| %>
+    <%= button_to status_action_label(status), job_status_path(job),
+          method: :patch,
+          params: { status: status },
+          class: "btn btn--primary btn--big" %>
+  <% end %>
+
+  <% if available.include?("completed") %>
+    <%= form_with url: job_status_path(job), method: :patch, class: "form" do |form| %>
+      <%= form.hidden_field :status, value: "completed", id: nil %>
+
+      <div class="field">
+        <%= form.label :completion_notes, "Completion notes (optional)", for: "completion_notes_#{job.id}" %>
+        <%# Kept across live page refreshes so typing is never lost. %>
+        <%= form.text_area :completion_notes,
+              id: "completion_notes_#{job.id}",
+              rows: 4,
+              maxlength: 2000,
+              placeholder: "What was done, parts used, anything the office should know",
+              data: { turbo_permanent: true } %>
+      </div>
+
+      <%= form.submit status_action_label("completed"), class: "btn btn--primary btn--big" %>
+    <% end %>
+  <% end %>
+
+  <% if available.include?("cancelled") %>
+    <%# Kept as it is across live page refreshes, so it stays open and keeps
+        a half-typed reason if another job changes meanwhile. %>
+    <details class="cancel" id="cancel_job_<%= job.id %>" data-turbo-permanent>
+      <summary>Cancel this job</summary>
+
+      <%= form_with url: job_status_path(job), method: :patch, class: "form" do |form| %>
+        <%= form.hidden_field :status, value: "cancelled", id: nil %>
+
+        <div class="field">
+          <%= form.label :note, "Reason (optional)", for: "cancel_note_#{job.id}" %>
+          <%= form.text_field :note,
+                id: "cancel_note_#{job.id}",
+                maxlength: 500,
+                placeholder: "e.g. Customer asked to rebook" %>
+        </div>
+
+        <%= form.submit status_action_label("cancelled"),
+              class: "btn btn--danger",
+              data: { turbo_confirm: "Cancel this job? The technician's time is freed up and this cannot be undone." } %>
+      <% end %>
+    </details>
+  <% end %>
+</section>

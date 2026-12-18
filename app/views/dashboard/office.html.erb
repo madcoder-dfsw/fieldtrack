@@ -1,12 +1,53 @@
-<section>
-  <h1>Dispatch Center</h1>
+<% content_for :title, "Dispatch · FieldTrack" %>
 
-  <p>Welcome, <%= Current.user.name %>.</p>
+<%= live_job_updates %>
 
-  <nav aria-label="Office actions">
-    <%= link_to "View jobs", jobs_path %>
-    <%= link_to "Book job", new_job_path %>
-    <%= link_to "View customers", customers_path %>
-    <%= link_to "New customer", new_customer_path %>
-  </nav>
+<div class="page-header">
+  <div>
+    <h1>Dispatch Center</h1>
+    <p class="muted"><%= long_date(@schedule.date) %></p>
+  </div>
+
+  <div class="page-header__actions">
+    <%= link_to "New customer", new_customer_path, class: "btn btn--quiet" %>
+    <%= link_to "Book job", new_job_path, class: "btn btn--primary" %>
+  </div>
+</div>
+
+<section class="tiles" aria-label="Today at a glance">
+  <div class="tile">
+    <span class="tile__label">Booked today</span>
+    <span class="tile__value"><%= @schedule.booked_count %></span>
+  </div>
+
+  <div class="tile">
+    <span class="tile__label">Still to start</span>
+    <span class="tile__value"><%= @schedule.count_with_status("scheduled") %></span>
+  </div>
+
+  <div class="tile">
+    <span class="tile__label">Underway</span>
+    <span class="tile__value"><%= @schedule.count_with_status("en_route", "in_progress") %></span>
+  </div>
+
+  <div class="tile">
+    <span class="tile__label">Completed</span>
+    <span class="tile__value"><%= @schedule.count_with_status("completed") %></span>
+  </div>
+
+  <div class="<%= class_names("tile", "tile--alert": @attention_jobs.any?) %>">
+    <span class="tile__label">Needs attention</span>
+    <span class="tile__value"><%= @attention_jobs.size %></span>
+  </div>
+</section>
+
+<%= render "jobs/attention", jobs: @attention_jobs %>
+
+<section class="card card--flush">
+  <div class="card__header card__header--row">
+    <h2>Today's schedule</h2>
+    <%= link_to "Other days →", schedule_path %>
+  </div>
+
+  <%= render "schedules/board", schedule: @schedule, can_book: true %>
 </section>

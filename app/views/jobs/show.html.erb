@@ -1,37 +1,144 @@
-<section>
-  <h1><%= @job.title %></h1>
+<% content_for :title, "#{@job.title} · FieldTrack" %>
 
-  <p>Status: <strong><%= @job.status.humanize %></strong></p>
+<%= live_job_updates %>
 
-  <% if @job.scheduled? %>
-    <%= link_to "Edit job", edit_job_path(@job) %>
+<% available = @job.statuses_available_to(Current.user) %>
+
+<div class="page-header">
+  <div>
+    <p class="breadcrumb">
+      <% if Current.user.technician? %>
+        <%= link_to "← My jobs", technician_dashboard_path %>
+      <% else %>
+        <%= link_to "← Jobs", jobs_path %>
+      <% end %>
+    </p>
+
+    <h1><%= @job.title %></h1>
+    <p><%= status_badges(@job) %></p>
+  </div>
+
+  <% if Current.user.office? && @job.scheduled? %>
+    <div class="page-header__actions">
+      <%= link_to "Edit or reschedule", edit_job_path(@job), class: "btn btn--quiet" %>
+    </div>
   <% end %>
+</div>
 
-  <%= link_to "Back to jobs", jobs_path %>
+<div class="job-layout">
+  <div class="job-layout__main">
+    <% if available.any? %>
+      <%= render "jobs/actions", job: @job, available: available %>
+    <% end %>
 
-  <dl>
-    <dt>Customer</dt>
-    <dd><%= link_to @job.customer.name, @job.customer %></dd>
+    <section class="card">
+      <h2>Appointment</h2>
 
-    <dt>Phone</dt>
-    <dd><%= @job.customer.phone %></dd>
+      <dl class="details">
+        <div>
+          <dt>When</dt>
+          <dd>
+            <%= long_date(@job.scheduled_start) %><br>
+            <%= time_window(@job) %>
+            <span class="muted">(<%= duration_label(@job.duration_minutes) %>)</span>
+          </dd>
+        </div>
 
-    <dt>Service address</dt>
-    <dd><%= @job.customer.address %></dd>
+        <div>
+          <dt>Customer</dt>
+          <dd>
+            <% if Current.user.technician? %>
+              <%= @job.customer.name %>
+            <% else %>
+              <%= link_to @job.customer.name, @job.customer %>
+            <% end %>
+            <br>
+            <%= phone_to @job.customer.phone %>
+          </dd>
+        </div>
 
-    <dt>Assigned technician</dt>
-    <dd><%= @job.technician.name %></dd>
+        <div>
+          <dt>Service address</dt>
+          <dd>
+            <%= @job.customer.address %><br>
+            <%= link_to "Open in Maps", maps_url(@job.customer.address), target: "_blank", rel: "noopener" %>
+          </dd>
+        </div>
 
-    <dt>Appointment start</dt>
-    <dd><%= @job.scheduled_start.strftime("%b %d, %Y at %I:%M %p") %></dd>
+        <div>
+          <dt>Technician</dt>
+          <dd><%= @job.technician.name %></dd>
+        </div>
 
-    <dt>Appointment end</dt>
-    <dd><%= @job.scheduled_end.strftime("%b %d, %Y at %I:%M %p") %></dd>
+        <div>
+          <dt>Service details</dt>
+          <dd><%= simple_format(@job.description.presence || "No details provided") %></dd>
+        </div>
 
-    <dt>Scheduled duration</dt>
-    <dd><%= @job.duration_minutes %> minutes</dd>
+        <% if @job.customer.notes.present? %>
+          <div>
+            <dt>Customer notes</dt>
+            <dd><%= simple_format(@job.customer.notes) %></dd>
+          </div>
+        <% end %>
+      </dl>
+    </section>
 
-    <dt>Service details</dt>
-    <dd><%= simple_format(@job.description.presence || "No details provided") %></dd>
-  </dl>
-</section>
+    <% if @job.completed? %>
+      <section class="card">
+        <h2>Completion notes</h2>
+        <%= simple_format(@job.completion_notes.presence || "No notes were left.") %>
+      </section>
+    <% end %>
+  </div>
+
+  <aside class="job-layout__side">
+    <% if Current.user.office? && @job.tracking_link_active? %>
+      <section class="card" data-controller="clipboard">
+        <h2>Customer tracking link</h2>
+
+        <p class="muted">
+          Send this to the customer so they can check on the appointment
+          without calling. It shows the time and status only, and works until
+          <%= short_date(@job.tracking_link_expires_at) %>.
+        </p>
+
+        <div class="copy">
+          <%= text_field_tag "tracking_link", tracking_url(@job.tracking_token),
+                readonly: true,
+                aria: { label: "Tracking link" },
+                data: { clipboard_target: "source" } %>
+
+          <button type="button" class="btn btn--quiet"
+                  data-action="clipboard#copy" data-clipboard-target="button">Copy</button>
+        </div>
+
+        <p>
+          <%= link_to "Preview what the customer sees", tracking_path(@job.tracking_token), target: "_blank", rel: "noopener" %>
+        </p>
+      </section>
+    <% end %>
+
+    <section class="card">
+      <h2>History</h2>
+
+      <% if @events.any? %>
+        <ol class="timeline">
+          <% @events.each do |event| %>
+            <li class="timeline__item">
+              <span class="timeline__title"><%= event_title(event) %></span>
+              <span class="timeline__meta">
+                <%= event.user.name %> · <%= short_date(event.created_at) %>, <%= clock(event.created_at) %>
+              </span>
+              <% if event.note.present? %>
+                <span class="timeline__note"><%= event.note %></span>
+              <% end %>
+            </li>
+          <% end %>
+        </ol>
+      <% else %>
+        <p class="muted">No status changes recorded yet.</p>
+      <% end %>
+    </section>
+  </aside>
+</div>

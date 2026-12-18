@@ -1,0 +1,30 @@
+<%# locals: (jobs:, show_customer: true, show_technician: true) %>
+
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>When</th>
+        <th>Job</th>
+        <% if show_customer %><th>Customer</th><% end %>
+        <% if show_technician %><th>Technician</th><% end %>
+        <th>Status</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <% jobs.each do |job| %>
+        <tr>
+          <td class="nowrap">
+            <%= day_name(job.scheduled_start) %><br>
+            <span class="muted"><%= time_window(job) %></span>
+          </td>
+          <td><%= link_to job.title, job, data: { turbo_frame: "_top" } %></td>
+          <% if show_customer %><td><%= job.customer.name %></td><% end %>
+          <% if show_technician %><td><%= job.technician.name %></td><% end %>
+          <td><%= status_badges(job) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

@@ -52,6 +52,12 @@ that coordinate multiple records or require transactions.
 Simple operations should remain in conventional Rails
 models and controllers.
 
+In practice no service objects were needed. The two workflows
+that touch more than one record, booking and changing status,
+are methods on Job (`save_booking` and `transition_to`). The
+reporting and scheduling calculations are plain Ruby objects in
+`app/models`: `BusinessReport`, `DaySchedule`, and `TeamStatus`.
+
 ### Views
 
 ERB templates and reusable partials render HTML.
@@ -108,6 +114,9 @@ The normal job lifecycle is:
 Scheduled -> En Route -> In Progress -> Completed
 
 Office staff can cancel a scheduled or en-route job.
+
+Technicians move their own jobs forward. Office staff can also
+do so on a technician's behalf.
 
 Completed and cancelled jobs are terminal states.
 
@@ -166,22 +175,34 @@ to understand the appointment and its current status.
 Internal notes, employee details, and other customer
 records are not exposed.
 
+The tracking page has its own controller and layout and does not
+share the staff session. Its responses are marked as not to be
+cached, indexed, or sent on as a referrer, because the URL itself
+is the credential. The link expires 30 days after the appointment.
+
 ## Hotwire Strategy
 
 Turbo Drive provides faster navigation between pages.
 
-Turbo Frames allow job lists and filters to update
-independently of the surrounding page.
+Turbo Frames update one part of a page: the job and customer
+lists as filters change, the schedule as the day changes, the
+owner's figures as the period changes, and the technician picker
+in the booking form as the appointment time changes.
 
-Turbo Streams update relevant interface elements
-after successful operations.
+Turbo Streams provide live updates. When a job changes, the Job
+model broadcasts a "refresh" to the office and owner pages and
+to the assigned technician. Each open page re-fetches itself
+through its normal controller and Turbo morphs in the difference.
+The broadcast carries no job data, so authorization stays in one
+place and there is no second set of templates to maintain.
 
-Stimulus manages lightweight interactions such as
-filter submission, scheduling form behavior, and
-mobile navigation.
+Stimulus handles the small amount of browser behavior: submitting
+a filter form as it changes, reloading the technician picker,
+copying the tracking link, and polling on the customer tracking
+page.
 
-WebSocket-based cross-session updates may be introduced
-where useful, but are not required for the core workflow.
+Every page works without the WebSocket connection. A job changed
+elsewhere simply appears on the next page load.
 
 ## Testing Strategy
 

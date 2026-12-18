@@ -1,43 +1,67 @@
-<section>
-  <div class="page-header">
-    <h1>Customers</h1>
-    <%= link_to "New customer", new_customer_path %>
-  </div>
+<% content_for :title, "Customers · FieldTrack" %>
 
-  <%= form_with url: customers_path, method: :get do |form| %>
+<div class="page-header">
+  <h1>Customers</h1>
+
+  <% if Current.user.office? %>
+    <%= link_to "New customer", new_customer_path, class: "btn btn--primary" %>
+  <% end %>
+</div>
+
+<%# Typing searches as you go: the form submits into the frame below. %>
+<%= form_with url: customers_path, method: :get, class: "filters",
+      data: { controller: "autosubmit", turbo_frame: "customers_list", turbo_action: "advance" } do |form| %>
+  <div class="field field--grow">
+    <%= form.label :q, "Search customers" %>
     <%= form.search_field :q,
           value: params[:q],
           placeholder: "Search name, email or phone",
-          aria: { label: "Search customers" } %>
-    <%= form.submit "Search" %>
-    <%= link_to "Clear", customers_path %>
-  <% end %>
+          autofocus: params[:q].blank?,
+          data: { action: "input->autosubmit#later" } %>
+  </div>
 
+  <div class="filters__actions">
+    <%= form.submit "Search", name: nil, class: "btn btn--quiet", data: { autosubmit_target: "fallback" } %>
+    <%= link_to "Clear", customers_path, class: "btn btn--quiet" %>
+  </div>
+<% end %>
+
+<%= turbo_frame_tag "customers_list", data: { turbo_action: "advance" } do %>
   <% if @customers.any? %>
-    <table>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Phone</th>
-          <th>Email</th>
-          <th>Address</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
+    <div class="card card--flush">
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Phone</th>
+              <th>Email</th>
+              <th>Address</th>
+              <% if Current.user.office? %><th>Actions</th><% end %>
+            </tr>
+          </thead>
 
-      <tbody>
-        <% @customers.each do |customer| %>
-          <tr>
-            <td><%= link_to customer.name, customer %></td>
-            <td><%= customer.phone %></td>
-            <td><%= customer.email.presence || "—" %></td>
-            <td><%= customer.address %></td>
-            <td><%= link_to "Edit", edit_customer_path(customer) %></td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
+          <tbody>
+            <% @customers.each do |customer| %>
+              <tr>
+                <td><%= link_to customer.name, customer, data: { turbo_frame: "_top" } %></td>
+                <td class="nowrap"><%= customer.phone %></td>
+                <td><%= customer.email.presence || "—" %></td>
+                <td><%= customer.address %></td>
+                <% if Current.user.office? %>
+                  <td class="nowrap">
+                    <%= link_to "Book job", new_job_path(customer_id: customer.id), data: { turbo_frame: "_top" } %>
+                    ·
+                    <%= link_to "Edit", edit_customer_path(customer), data: { turbo_frame: "_top" } %>
+                  </td>
+                <% end %>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
   <% else %>
-    <p>No customers found.</p>
+    <p class="empty">No customers found.</p>
   <% end %>
-</section>
+<% end %>

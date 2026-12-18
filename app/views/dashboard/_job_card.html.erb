@@ -1,0 +1,32 @@
+<%# locals: (job:, focus: false) %>
+
+<article class="<%= class_names("job-card", "job-card--focus": focus, "job-card--done": job.finished?) %>">
+  <p class="job-card__when"><%= appointment(job) %></p>
+
+  <h3 class="job-card__title"><%= link_to job.title, job %></h3>
+
+  <p class="job-card__meta">
+    <%= job.customer.name %> · <%= job.customer.address %>
+  </p>
+
+  <p><%= status_badges(job) %></p>
+
+  <% if focus %>
+    <div class="job-card__links">
+      <%= phone_to job.customer.phone, "Call customer", class: "btn btn--quiet" %>
+      <%= link_to "Directions", maps_url(job.customer.address), class: "btn btn--quiet", target: "_blank", rel: "noopener" %>
+    </div>
+
+    <% next_step = job.statuses_available_to(Current.user).first %>
+
+    <% if next_step == "completed" %>
+      <%# Completing asks for notes, so it happens on the job page. %>
+      <%= link_to status_action_label("completed"), job_path(job, anchor: "actions"), class: "btn btn--primary btn--big" %>
+    <% elsif next_step %>
+      <%= button_to status_action_label(next_step), job_status_path(job),
+            method: :patch,
+            params: { status: next_step },
+            class: "btn btn--primary btn--big" %>
+    <% end %>
+  <% end %>
+</article>

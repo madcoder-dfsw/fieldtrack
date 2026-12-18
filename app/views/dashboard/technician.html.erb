@@ -1,7 +1,64 @@
-<section>
-  <h1>My Jobs</h1>
+<% content_for :title, "My jobs · FieldTrack" %>
 
-  <p>Welcome, <%= Current.user.name %>.</p>
+<%= live_job_updates %>
 
-  <p>View your upcoming appointments and update job progress.</p>
-</section>
+<div class="page-header">
+  <div>
+    <h1>My Jobs</h1>
+    <p class="muted"><%= long_date(Time.zone.today) %></p>
+  </div>
+</div>
+
+<div class="narrow">
+  <% if @focus_job %>
+    <section>
+      <h2 class="section-title"><%= @focus_job.scheduled? ? "Up next" : "Current job" %></h2>
+      <%= render "dashboard/job_card", job: @focus_job, focus: true %>
+    </section>
+  <% end %>
+
+  <% if @carried_over_jobs.any? %>
+    <section>
+      <h2 class="section-title">Still open from earlier</h2>
+      <p class="muted">These were never closed. Finish them so the office knows where things stand.</p>
+
+      <div class="job-cards">
+        <% @carried_over_jobs.each do |job| %>
+          <%= render "dashboard/job_card", job: job %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+
+  <section>
+    <h2 class="section-title">Today</h2>
+
+    <% if @today_jobs.any? %>
+      <div class="job-cards">
+        <% @today_jobs.each do |job| %>
+          <%= render "dashboard/job_card", job: job %>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="empty">No jobs booked for you today.</p>
+    <% end %>
+  </section>
+
+  <section>
+    <h2 class="section-title">Coming up</h2>
+
+    <% if @upcoming_jobs.any? %>
+      <% @upcoming_jobs.group_by { |job| job.scheduled_start.to_date }.each do |date, jobs| %>
+        <h3 class="day-heading"><%= day_name(date) %></h3>
+
+        <div class="job-cards">
+          <% jobs.each do |job| %>
+            <%= render "dashboard/job_card", job: job %>
+          <% end %>
+        </div>
+      <% end %>
+    <% else %>
+      <p class="empty">Nothing else booked in the next two weeks.</p>
+    <% end %>
+  </section>
+</div>

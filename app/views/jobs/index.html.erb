@@ -1,50 +1,91 @@
-<section>
-  <div class="page-header">
-    <h1>Jobs</h1>
-    <%= link_to "Book job", new_job_path %>
+<% content_for :title, "Jobs · FieldTrack" %>
+
+<%= live_job_updates %>
+
+<div class="page-header">
+  <h1>Jobs</h1>
+
+  <% if Current.user.office? %>
+    <%= link_to "Book job", new_job_path, class: "btn btn--primary" %>
+  <% end %>
+</div>
+
+<%# Changing a filter submits the form into the frame below, so only the list
+    is replaced and the address bar keeps the filters for sharing or reload. %>
+<%= form_with url: jobs_path, method: :get, class: "filters",
+      data: { controller: "autosubmit", turbo_frame: "jobs_list", turbo_action: "advance" } do |form| %>
+  <div class="field">
+    <%= form.label :q, "Search" %>
+    <%= form.search_field :q,
+          value: params[:q],
+          placeholder: "Job title or customer",
+          data: { action: "input->autosubmit#later" } %>
   </div>
 
-  <% if @jobs.any? %>
-    <table>
-      <thead>
-        <tr>
-          <th>Job</th>
-          <th>Customer</th>
-          <th>Technician</th>
-          <th>Appointment</th>
-          <th>Status</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
+  <div class="field">
+    <%= form.label :status, "Show" %>
+    <%= form.select :status,
+          options_for_select([
+            [ "Open jobs", "" ],
+            [ "Overdue", "overdue" ],
+            [ "Scheduled", "scheduled" ],
+            [ "En route", "en_route" ],
+            [ "In progress", "in_progress" ],
+            [ "Completed", "completed" ],
+            [ "Cancelled", "cancelled" ],
+            [ "All jobs", "all" ]
+          ], params[:status]),
+          {},
+          data: { action: "change->autosubmit#now" } %>
+  </div>
 
-      <tbody>
-        <% @jobs.each do |job| %>
-          <tr>
-            <td><%= link_to job.title, job %></td>
-            <td><%= job.customer.name %></td>
-            <td><%= job.technician.name %></td>
-            <td>
-              <%= job.scheduled_start.strftime("%b %d, %I:%M %p") %>
-              –
-              <%= job.scheduled_end.strftime("%b %d, %I:%M %p") %>
-            </td>
-            <td>
-              <%= job.status.humanize %>
-              <% if job.overdue? %>
-                <strong>Overdue</strong>
-              <% end %>
-            </td>
-            <td>
-              <% if job.scheduled? %>
-                <%= link_to "Edit", edit_job_path(job) %>
-              <% end %>
-            </td>
-          </tr>
+  <div class="field">
+    <%= form.label :technician_id, "Technician" %>
+    <%= form.select :technician_id,
+          options_from_collection_for_select(@technicians, :id, :name, params[:technician_id].to_s.to_i),
+          { include_blank: "Everyone" },
+          data: { action: "change->autosubmit#now" } %>
+  </div>
+
+  <div class="field">
+    <%= form.label :date, "Day" %>
+    <%= form.date_field :date,
+          value: params[:date],
+          data: { action: "change->autosubmit#now" } %>
+  </div>
+
+  <div class="filters__actions">
+    <%= form.submit "Filter", name: nil, class: "btn btn--quiet", data: { autosubmit_target: "fallback" } %>
+    <%= link_to "Clear", jobs_path, class: "btn btn--quiet" %>
+  </div>
+<% end %>
+
+<%= turbo_frame_tag "jobs_list", data: { turbo_action: "advance" } do %>
+  <% if @jobs.any? %>
+    <div class="card card--flush">
+      <%= render "jobs/table", jobs: @jobs %>
+    </div>
+
+    <% if @page > 1 || @next_page %>
+      <nav class="pagination" aria-label="Pages">
+        <% if @page > 1 %>
+          <%= link_to "← Previous page", jobs_path(@filters.merge(page: @page - 1)), class: "btn btn--quiet" %>
         <% end %>
-      </tbody>
-    </table>
+
+        <span class="muted">Page <%= @page %></span>
+
+        <% if @next_page %>
+          <%= link_to "Next page →", jobs_path(@filters.merge(page: @page + 1)), class: "btn btn--quiet" %>
+        <% end %>
+      </nav>
+    <% end %>
   <% else %>
-    <p>No jobs booked yet.</p>
-    <%= link_to "Book your first job", new_job_path %>
+    <div class="empty">
+      <p>No jobs match these filters.</p>
+
+      <% if Current.user.office? %>
+        <%= link_to "Book a job", new_job_path, class: "btn btn--primary", data: { turbo_frame: "_top" } %>
+      <% end %>
+    </div>
   <% end %>
-</section>
+<% end %>

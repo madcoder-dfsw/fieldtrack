@@ -10,8 +10,9 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_134959) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_150100) do
   # These are extensions that must be enabled in order to support this database
+  enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
 
   create_table "customers", force: :cascade do |t|
@@ -23,6 +24,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_134959) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_customers_on_name"
+  end
+
+  create_table "job_status_events", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.bigint "user_id", null: false
+    t.string "from_status"
+    t.string "to_status", null: false
+    t.text "note"
+    t.datetime "created_at", null: false
+    t.index ["created_at"], name: "index_job_status_events_on_created_at"
+    t.index ["job_id"], name: "index_job_status_events_on_job_id"
+    t.index ["user_id"], name: "index_job_status_events_on_user_id"
   end
 
   create_table "jobs", force: :cascade do |t|
@@ -43,6 +56,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_134959) do
     t.index ["technician_id"], name: "index_jobs_on_technician_id"
     t.check_constraint "scheduled_end > scheduled_start", name: "jobs_valid_time_range"
     t.check_constraint "status::text = ANY (ARRAY['scheduled'::character varying, 'en_route'::character varying, 'in_progress'::character varying, 'completed'::character varying, 'cancelled'::character varying]::text[])", name: "jobs_valid_status"
+    t.exclusion_constraint "technician_id WITH =, tsrange(scheduled_start, scheduled_end) WITH &&", where: "status <> 'cancelled'", using: :gist, name: "jobs_no_technician_overlap"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -65,6 +79,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_134959) do
     t.check_constraint "role = ANY (ARRAY[0, 1, 2])", name: "users_valid_role"
   end
 
+  add_foreign_key "job_status_events", "jobs"
+  add_foreign_key "job_status_events", "users"
   add_foreign_key "jobs", "customers"
   add_foreign_key "jobs", "users", column: "technician_id"
   add_foreign_key "sessions", "users"

@@ -4,8 +4,10 @@ module Authorization
   private
 
   def require_role!(*roles)
-    unless roles.map(&:to_s).include?(Current.user&.role)
-      head :forbidden
-    end
+    deny_access unless roles.map(&:to_s).include?(Current.user&.role)
+  end
+
+  def deny_access
+    render "errors/forbidden", status: :forbidden
   end
 end

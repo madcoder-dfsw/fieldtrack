@@ -1,0 +1,15 @@
+<%# locals: (jobs:) %>
+
+<% if jobs.any? %>
+  <section class="card card--flush attention" aria-labelledby="attention-heading">
+    <div class="card__header">
+      <h2 id="attention-heading">
+        <span aria-hidden="true">⚠</span>
+        Needs attention (<%= jobs.size %>)
+      </h2>
+      <p class="muted">Should have started or finished by now. Worth a call to the technician.</p>
+    </div>
+
+    <%= render "jobs/table", jobs: jobs %>
+  </section>
+<% end %>

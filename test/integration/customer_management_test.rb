@@ -100,6 +100,58 @@ class CustomerManagementTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_path
   end
 
+  test "customer page lists the customer's jobs" do
+    login_as(@office)
+
+    Job.create!(
+      title: "Boiler service",
+      customer: @customer,
+      technician: @technician,
+      scheduled_start: 1.day.from_now,
+      scheduled_end: 1.day.from_now + 1.hour
+    )
+
+    get customer_path(@customer)
+
+    assert_response :success
+    assert_includes response.body, "Boiler service"
+  end
+
+  test "adding a customer from the booking form returns to booking" do
+    login_as(@office)
+
+    post customers_path, params: {
+      then: "book",
+      customer: {
+        name: "Jane Wilson",
+        phone: "519-555-0102",
+        address: "456 King Street"
+      }
+    }
+
+    assert_redirected_to new_job_path(customer_id: Customer.find_by!(name: "Jane Wilson").id)
+  end
+
+  test "owner can view customers but not change them" do
+    login_as(@owner)
+
+    get customers_path
+    assert_response :success
+
+    get customer_path(@customer)
+    assert_response :success
+
+    get edit_customer_path(@customer)
+    assert_response :forbidden
+
+    patch customer_path(@customer), params: {
+      customer: { name: "Unauthorized edit" }
+    }
+
+    assert_response :forbidden
+    assert_equal "John Smith", @customer.reload.name
+  end
+
   private
 
   def create_user(role)

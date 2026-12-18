@@ -1,9 +1,14 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <title><%= content_for(:title) || "FieldTrack" %></title>
 
     <meta name="viewport" content="width=device-width,initial-scale=1">
+
+    <%# When a job changes, open pages are told to refresh. Morphing updates
+        only what changed and keeps the scroll position. %>
+    <meta name="turbo-refresh-method" content="morph">
+    <meta name="turbo-refresh-scroll" content="preserve">
 
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -15,26 +20,40 @@
   </head>
 
   <body>
-    <header>
-      <nav>
-        <%= link_to "FieldTrack", root_path %>
+    <header class="topbar">
+      <div class="topbar__inner">
+        <%= link_to "FieldTrack", root_path, class: "brand" %>
 
         <% if Current.user %>
-          <span>
-            <%= Current.user.name %> |
-            <%= Current.user.role.humanize %>
-          </span>
+          <nav class="nav" aria-label="Main">
+            <% if Current.user.office? %>
+              <%= nav_link "Dispatch", office_dashboard_path %>
+              <%= nav_link "Schedule", schedule_path, active: controller_name == "schedules" %>
+              <%= nav_link "Jobs", jobs_path, active: controller_path.start_with?("jobs") %>
+              <%= nav_link "Customers", customers_path, active: controller_name == "customers" %>
+            <% elsif Current.user.owner? %>
+              <%= nav_link "Overview", owner_dashboard_path %>
+              <%= nav_link "Schedule", schedule_path, active: controller_name == "schedules" %>
+              <%= nav_link "Jobs", jobs_path, active: controller_path.start_with?("jobs") %>
+              <%= nav_link "Customers", customers_path, active: controller_name == "customers" %>
+            <% else %>
+              <%= nav_link "My jobs", technician_dashboard_path %>
+            <% end %>
+          </nav>
 
-          <%= link_to "Dashboard", root_path %>
+          <div class="topbar__user">
+            <span class="topbar__name">
+              <%= Current.user.name %>
+              <span class="topbar__role"><%= Current.user.role.humanize %></span>
+            </span>
 
-          <%= button_to "Sign out",
-                session_path,
-                method: :delete %>
+            <%= button_to "Sign out", session_path, method: :delete, class: "btn btn--quiet btn--small" %>
+          </div>
         <% end %>
-      </nav>
+      </div>
     </header>
 
-    <main>
+    <main class="container">
       <% flash.each do |type, message| %>
         <div class="flash flash--<%= type %>" role="status">
           <%= message %>

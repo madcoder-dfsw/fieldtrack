@@ -1,23 +1,49 @@
-<section>
-  <h1><%= @customer.name %></h1>
+<% content_for :title, "#{@customer.name} · FieldTrack" %>
 
-  <%= link_to "Edit customer", edit_customer_path(@customer) %>
-  <%= link_to "Back to customers", customers_path %>
+<div class="page-header">
+  <div>
+    <p class="breadcrumb"><%= link_to "← Customers", customers_path %></p>
+    <h1><%= @customer.name %></h1>
+  </div>
 
-  <dl>
-    <dt>Phone</dt>
-    <dd><%= @customer.phone %></dd>
+  <% if Current.user.office? %>
+    <div class="page-header__actions">
+      <%= link_to "Edit customer", edit_customer_path(@customer), class: "btn btn--quiet" %>
+      <%= link_to "Book job for this customer", new_job_path(customer_id: @customer.id), class: "btn btn--primary" %>
+    </div>
+  <% end %>
+</div>
 
-    <dt>Email</dt>
-    <dd><%= @customer.email.presence || "Not provided" %></dd>
+<section class="card">
+  <dl class="details">
+    <div>
+      <dt>Phone</dt>
+      <dd><%= phone_to @customer.phone %></dd>
+    </div>
 
-    <dt>Service address</dt>
-    <dd><%= @customer.address %></dd>
+    <div>
+      <dt>Email</dt>
+      <dd><%= @customer.email.presence || "Not provided" %></dd>
+    </div>
 
-    <dt>Internal notes</dt>
-    <dd><%= simple_format(@customer.notes.presence || "No notes") %></dd>
+    <div>
+      <dt>Service address</dt>
+      <dd><%= @customer.address %></dd>
+    </div>
+
+    <div>
+      <dt>Internal notes</dt>
+      <dd><%= simple_format(@customer.notes.presence || "No notes") %></dd>
+    </div>
   </dl>
 </section>
 
-<%= link_to "Book job for this customer",
-      new_job_path(customer_id: @customer.id) %>
+<h2 class="section-title">Jobs</h2>
+
+<% if @jobs.any? %>
+  <div class="card card--flush">
+    <%= render "jobs/table", jobs: @jobs, show_customer: false %>
+  </div>
+<% else %>
+  <p class="empty">No jobs booked for this customer yet.</p>
+<% end %>

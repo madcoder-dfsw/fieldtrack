@@ -1,6 +1,11 @@
-<%= form_with model: job do |form| %>
+<%= form_with model: job, class: "form",
+      data: {
+        controller: "booking",
+        booking_url_value: availability_jobs_path,
+        booking_job_id_value: job.id
+      } do |form| %>
   <% if job.errors.any? %>
-    <div role="alert">
+    <div class="form-errors" role="alert">
       <h2>Please correct the following errors:</h2>
       <ul>
         <% job.errors.full_messages.each do |message| %>
@@ -10,47 +15,59 @@
     </div>
   <% end %>
 
-  <div>
+  <div class="field">
     <%= form.label :title, "Job title" %>
     <%= form.text_field :title,
           required: true,
+          maxlength: 150,
           placeholder: "e.g. Kitchen plumbing repair" %>
   </div>
 
-  <div>
+  <div class="field">
     <%= form.label :customer_id, "Customer" %>
     <%= form.collection_select :customer_id,
           @customers, :id, :name,
           { prompt: "Select a customer" },
           { required: true } %>
-    <%= link_to "Add customer", new_customer_path %>
+    <p class="hint">
+      Not in the list?
+      <%= link_to "Add a new customer", new_customer_path(then: "book") %>
+      and you'll come straight back here.
+    </p>
   </div>
 
-  <div>
-    <%= form.label :technician_id, "Assigned technician" %>
-    <%= form.collection_select :technician_id,
-          @technicians, :id, :name,
-          { prompt: "Select a technician" },
-          { required: true } %>
+  <div class="field-row">
+    <div class="field">
+      <%= form.label :scheduled_start, "Appointment start" %>
+      <%= form.datetime_local_field :scheduled_start,
+            required: true,
+            value: datetime_local_value(job.scheduled_start),
+            data: { booking_target: "start", action: "change->booking#startChanged" } %>
+    </div>
+
+    <div class="field">
+      <%= form.label :scheduled_end, "Appointment end" %>
+      <%= form.datetime_local_field :scheduled_end,
+            required: true,
+            value: datetime_local_value(job.scheduled_end),
+            data: { booking_target: "end", action: "change->booking#refresh" } %>
+    </div>
   </div>
 
-  <div>
-    <%= form.label :scheduled_start, "Appointment start" %>
-    <%= form.datetime_local_field :scheduled_start, required: true %>
-  </div>
+  <p class="hint">Times are in the business time zone (<%= Time.zone.name %>).</p>
 
-  <div>
-    <%= form.label :scheduled_end, "Appointment end" %>
-    <%= form.datetime_local_field :scheduled_end, required: true %>
-  </div>
+  <%= render "jobs/technician_picker",
+        job: job,
+        technicians: @technicians,
+        excluded_job_id: job.id %>
 
-  <div>
+  <div class="field">
     <%= form.label :description, "Service details" %>
-    <%= form.text_area :description, rows: 4 %>
+    <%= form.text_area :description, rows: 4, maxlength: 2000 %>
   </div>
 
-  <p>Appointment times are shown in the business time zone.</p>
-
-  <%= form.submit job.new_record? ? "Book job" : "Save changes" %>
-  <%= link_to "Cancel", jobs_path %>
+  <div class="form__actions">
+    <%= form.submit job.new_record? ? "Book job" : "Save changes", class: "btn btn--primary" %>
+    <%= link_to "Cancel", job.new_record? ? jobs_path : job_path(job), class: "btn btn--quiet" %>
+  </div>
 <% end %>

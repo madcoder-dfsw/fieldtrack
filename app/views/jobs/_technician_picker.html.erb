@@ -1,0 +1,46 @@
+<%# locals: (job:, technicians:, excluded_job_id: nil) %>
+
+<%# The technician choice for the booking form, showing who is free for the
+    chosen time. The form reloads this frame whenever the time changes. %>
+<% conflicts = Job.conflicts_by_technician(job.scheduled_start, job.scheduled_end, except: excluded_job_id) %>
+
+<%= turbo_frame_tag "technician_picker", data: { booking_target: "picker" } do %>
+  <fieldset class="picker">
+    <legend>Assigned technician</legend>
+
+    <% if job.scheduled_start && job.scheduled_end && job.scheduled_end > job.scheduled_start %>
+      <p class="hint">
+        Availability for <%= short_date(job.scheduled_start) %>,
+        <%= time_window(job) %>
+      </p>
+    <% else %>
+      <p class="hint">Choose a valid start and end time to see who is free.</p>
+    <% end %>
+
+    <div class="picker__options">
+      <% technicians.each do |technician| %>
+        <% clashes = conflicts.fetch(technician.id, []) %>
+
+        <label class="picker__option <%= "picker__option--busy" if clashes.any? %>">
+          <%= radio_button_tag "job[technician_id]", technician.id,
+                job.technician_id == technician.id,
+                id: "job_technician_id_#{technician.id}",
+                required: true %>
+
+          <span class="picker__name"><%= technician.name %></span>
+
+          <% if clashes.any? %>
+            <span class="picker__status picker__status--busy">
+              Busy
+              <% clashes.each do |clash| %>
+                <span class="picker__clash"><%= time_window(clash) %> · <%= clash.title %></span>
+              <% end %>
+            </span>
+          <% else %>
+            <span class="picker__status picker__status--free">Free</span>
+          <% end %>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+<% end %>

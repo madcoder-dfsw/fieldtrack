@@ -62,6 +62,9 @@ define the initial scope of FieldTrack.
 20. Status changes record who performed the action and when.
 
 21. Technicians are responsible for updating their own jobs.
+    Office staff can also move a job forward on a technician's
+    behalf, for example when they phone in. The history records
+    who made each change.
 
 22. An unfinished, non-cancelled job becomes overdue when
     its scheduled end time has passed.
@@ -72,7 +75,9 @@ define the initial scope of FieldTrack.
 
 24. Office staff can generate a signed customer tracking link.
 
-25. Tracking links expire after 30 days.
+25. Tracking links expire 30 days after the scheduled appointment.
+    Counting from the day the link was created would break the
+    link for any job booked more than a month ahead.
 
 26. Tracking pages expose only appointment information
     and customer-facing job status.
@@ -85,7 +90,8 @@ define the initial scope of FieldTrack.
 
 ## Reporting
 
-29. The owner has read-only access to operational reports.
+29. The owner has read-only access to operational reports, and
+    to jobs, the schedule, and customers.
 
 30. Completion rate is completed jobs divided by
     non-cancelled jobs scheduled during the selected period.
@@ -117,6 +123,51 @@ define the initial scope of FieldTrack.
 
 39. Local run instructions and realistic demonstration
     data are sufficient for the take-home submission.
+
+## Decisions Made During the Build
+
+These came up while building and were not covered above.
+
+40. A job belongs to the day, and to the reporting period, that
+    its scheduled start falls in.
+
+41. Jobs can be booked in the past, so work done without the
+    system can still be recorded. Such a job shows as overdue
+    until it is completed.
+
+42. A job is "running late" when its start time has passed and
+    work has not begun. Late and overdue jobs are listed together
+    as "needs attention" for the office and the owner.
+
+43. A job that is in progress cannot be cancelled. The technician
+    completes it and explains in the completion notes.
+
+44. Technicians cannot cancel jobs. Cancelling is an office
+    decision, usually after speaking to the customer.
+
+45. The system does not stop a technician having two jobs underway.
+    Forcing them to close one first would block them in the field
+    whenever an earlier job was left open by mistake. The open job
+    stays at the top of their list instead.
+
+46. The history records the booking and every status change.
+    Rescheduling and reassignment are not recorded yet.
+
+47. Completion notes are optional.
+
+48. A customer's internal notes are visible to all staff,
+    including the technician on the job (gate codes, pets).
+    They never appear on the customer tracking page.
+
+49. Staff pages update live. The customer tracking page checks
+    for changes every 30 seconds instead, so anonymous visitors
+    never open a WebSocket connection.
+
+50. Staff pages require a current browser. The customer tracking
+    page does not, because customers use whatever phone they have.
+
+51. The business name and phone number shown to customers are
+    configuration values, not data in the database.
 
 ## Future Improvements
 

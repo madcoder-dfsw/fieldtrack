@@ -1,12 +1,14 @@
 class CustomersController < ApplicationController
-  before_action -> { require_role!(:office) }
+  before_action -> { require_role!(:office, :owner) }, only: %i[index show]
+  before_action -> { require_role!(:office) }, only: %i[new create edit update]
   before_action :set_customer, only: %i[show edit update]
 
   def index
-    @customers = Customer.search(params[:q]).order(:name)
+    @customers = Customer.search(params[:q].to_s).order(:name)
   end
 
   def show
+    @jobs = @customer.jobs.includes(:technician).order(scheduled_start: :desc).limit(50)
   end
 
   def new
@@ -17,7 +19,7 @@ class CustomersController < ApplicationController
     @customer = Customer.new(customer_params)
 
     if @customer.save
-      redirect_to @customer, notice: "Customer created successfully.",
+      redirect_to after_create_path, notice: "Customer created successfully.",
         status: :see_other
     else
       render :new, status: 422
@@ -40,6 +42,16 @@ class CustomersController < ApplicationController
 
   def set_customer
     @customer = Customer.find(params[:id])
+  end
+
+  # When the office adds a customer from the booking form, carry on to
+  # booking a job for them instead of stopping at the customer page.
+  def after_create_path
+    if params[:then] == "book"
+      new_job_path(customer_id: @customer.id)
+    else
+      customer_path(@customer)
+    end
   end
 
   def customer_params

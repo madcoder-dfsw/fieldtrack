@@ -1,7 +1,255 @@
-<section>
-  <h1>Business Overview</h1>
+<% content_for :title, "Overview · FieldTrack" %>
 
-  <p>Welcome, <%= Current.user.name %>.</p>
+<%= live_job_updates %>
 
-  <p>Monitor business performance and technician workload.</p>
+<% on_a_job = @team.entries.count { |entry| entry.current_job&.in_progress? } %>
+<% on_the_way = @team.entries.count { |entry| entry.current_job&.en_route? } %>
+
+<div class="page-header">
+  <div>
+    <h1>Business Overview</h1>
+    <p class="muted"><%= long_date(@schedule.date) %> · updates live as the team works</p>
+  </div>
+
+  <div class="page-header__actions">
+    <%= link_to "Open schedule", schedule_path, class: "btn btn--quiet" %>
+  </div>
+</div>
+
+<h2 class="section-title">Right now</h2>
+
+<section class="tiles" aria-label="Right now">
+  <div class="tile">
+    <span class="tile__label">Technicians on a job</span>
+    <span class="tile__value"><%= on_a_job %> <span class="tile__unit">of <%= @team.entries.size %></span></span>
+  </div>
+
+  <div class="tile">
+    <span class="tile__label">On the way</span>
+    <span class="tile__value"><%= on_the_way %></span>
+  </div>
+
+  <div class="tile">
+    <span class="tile__label">Completed today</span>
+    <span class="tile__value">
+      <%= @schedule.count_with_status("completed") %>
+      <span class="tile__unit">of <%= @schedule.booked_count %></span>
+    </span>
+  </div>
+
+  <div class="<%= class_names("tile", "tile--alert": @attention_jobs.any?) %>">
+    <span class="tile__label">Needs attention</span>
+    <span class="tile__value"><%= @attention_jobs.size %></span>
+  </div>
 </section>
+
+<%= render "jobs/attention", jobs: @attention_jobs %>
+
+<div class="split">
+  <section class="card card--flush">
+    <div class="card__header">
+      <h2>Team right now</h2>
+    </div>
+
+    <ul class="team">
+      <% @team.entries.each do |entry| %>
+        <li class="team__row">
+          <span class="team__name"><%= entry.technician.name %></span>
+
+          <span class="team__state">
+            <% if entry.current_job %>
+              <%= status_badges(entry.current_job) %>
+              <%= link_to entry.current_job.title, entry.current_job %>
+              <span class="muted">· <%= entry.current_job.customer.name %></span>
+            <% elsif entry.next_job %>
+              <span class="muted">Next at <%= clock(entry.next_job.scheduled_start) %>:</span>
+              <%= link_to entry.next_job.title, entry.next_job %>
+              <% if entry.next_job.late_to_start? %>
+                <span class="badge badge--late">Running late</span>
+              <% end %>
+            <% elsif entry.booked_today.zero? %>
+              <span class="muted">Nothing booked today</span>
+            <% else %>
+              <span class="muted">Finished for today</span>
+            <% end %>
+          </span>
+
+          <span class="team__progress"><%= entry.completed_today %> of <%= entry.booked_today %> done</span>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Recent activity</h2>
+
+    <% if @recent_events.any? %>
+      <ul class="feed">
+        <% @recent_events.each do |event| %>
+          <li class="feed__item">
+            <span class="feed__time"><%= day_name(event.created_at) %>, <%= clock(event.created_at) %></span>
+            <span>
+              <%= event_summary(event) %>
+              <%= link_to event.job.title, event.job %>
+              <span class="muted">for <%= event.job.customer.name %></span>
+            </span>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="muted">No activity yet.</p>
+    <% end %>
+  </section>
+</div>
+
+<%# Changing the period swaps only this frame and updates the address bar. %>
+<%= turbo_frame_tag "performance", data: { turbo_action: "advance" } do %>
+  <div class="section-head">
+    <h2 class="section-title">Performance</h2>
+
+    <nav class="segmented" aria-label="Period">
+      <% BusinessReport::PERIODS.each do |key, label| %>
+        <%= link_to label, owner_dashboard_path(period: key),
+              class: class_names("segmented__item", "segmented__item--active": @report.period == key),
+              aria: { current: (@report.period == key ? "true" : nil) } %>
+      <% end %>
+    </nav>
+  </div>
+
+  <section class="tiles" aria-label="<%= @report.period_label %>">
+    <div class="tile">
+      <span class="tile__label">Jobs booked</span>
+      <span class="tile__value"><%= @report.booked_jobs %></span>
+    </div>
+
+    <div class="tile">
+      <span class="tile__label">Completed</span>
+      <span class="tile__value"><%= @report.completed_jobs %></span>
+    </div>
+
+    <div class="tile">
+      <span class="tile__label">Still open</span>
+      <span class="tile__value"><%= @report.open_jobs %></span>
+    </div>
+
+    <div class="tile">
+      <span class="tile__label">Cancelled</span>
+      <span class="tile__value"><%= @report.cancelled_jobs %></span>
+    </div>
+
+    <div class="tile">
+      <span class="tile__label">Scheduled work</span>
+      <span class="tile__value"><%= hours_label(@report.scheduled_hours) %></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Completion rate</h2>
+
+    <% if @report.completion_rate %>
+      <div class="meter-row">
+        <span class="meter-row__value"><%= @report.completion_rate %>%</span>
+
+        <div class="meter" role="meter" aria-label="Completion rate"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= @report.completion_rate %>">
+          <span class="meter__fill" style="width: <%= @report.completion_rate %>%"></span>
+        </div>
+      </div>
+
+      <p class="muted">
+        <%= @report.completed_jobs %> of <%= pluralize(@report.booked_jobs, "booked job") %> completed
+        (cancelled jobs are not counted). Jobs still to come in this period count as not yet completed.
+      </p>
+    <% else %>
+      <p class="muted">No jobs were booked in this period.</p>
+    <% end %>
+  </section>
+
+  <% if @report.days.size > 1 %>
+    <section class="card">
+      <h2>Jobs per day</h2>
+      <p class="muted">Booked jobs by scheduled day, cancelled jobs excluded.</p>
+
+      <div class="columns-scroll">
+        <div class="columns" role="img"
+             aria-label="Jobs per day for <%= @report.period_label.downcase %>. The busiest day has <%= pluralize(@report.busiest_day, "job") %>. Figures are in the table below.">
+          <% labelled = false %>
+
+          <% @report.days.each do |day| %>
+            <% show_value = !labelled && day.jobs.positive? && day.jobs == @report.busiest_day %>
+            <% labelled ||= show_value %>
+
+            <div class="columns__slot" tabindex="0"
+                 data-tip="<%= short_date(day.date) %>: <%= pluralize(day.jobs, "job") %>, <%= day.completed %> completed">
+              <span class="columns__plot">
+                <span class="columns__value"><%= day.jobs if show_value %></span>
+                <span class="columns__bar" style="height: <%= percent_of(day.jobs, @report.busiest_day) %>%"></span>
+              </span>
+              <span class="columns__label"><%= @report.days.size > 7 ? day.date.day : day.date.strftime("%a") %></span>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <details class="table-view">
+        <summary>View as table</summary>
+
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Day</th>
+                <th class="num">Jobs</th>
+                <th class="num">Completed</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @report.days.each do |day| %>
+                <tr>
+                  <td><%= short_date(day.date) %></td>
+                  <td class="num"><%= day.jobs %></td>
+                  <td class="num"><%= day.completed %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+  <% end %>
+
+  <section class="card card--flush">
+    <div class="card__header">
+      <h2>Workload by technician</h2>
+      <p class="muted">Booked jobs and scheduled time, cancelled jobs excluded.</p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Technician</th>
+            <th>Jobs</th>
+            <th class="num">Completed</th>
+            <th class="num">Scheduled time</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @report.workload.each do |entry| %>
+            <tr>
+              <td><%= entry.technician.name %></td>
+              <td class="bar-cell">
+                <span class="hbar">
+                  <span class="hbar__fill" style="width: <%= percent_of(entry.jobs, @report.busiest_workload) %>%"></span>
+                  <span class="hbar__value"><%= entry.jobs %></span>
+                </span>
+              </td>
+              <td class="num"><%= entry.completed %></td>
+              <td class="num"><%= hours_label(entry.hours) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+<% end %>

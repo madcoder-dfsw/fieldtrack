@@ -1,6 +1,6 @@
-<%= form_with model: customer do |form| %>
+<%= form_with model: customer, class: "form" do |form| %>
   <% if customer.errors.any? %>
-    <div role="alert">
+    <div class="form-errors" role="alert">
       <h2>Please correct the following errors:</h2>
       <ul>
         <% customer.errors.full_messages.each do |message| %>
@@ -10,31 +10,39 @@
     </div>
   <% end %>
 
-  <div>
+  <%# Set when the office came here from the booking form, so saving returns there. %>
+  <%= hidden_field_tag :then, params[:then] if params[:then].present? %>
+
+  <div class="field">
     <%= form.label :name, "Full name" %>
-    <%= form.text_field :name, required: true %>
+    <%= form.text_field :name, required: true, maxlength: 150 %>
   </div>
 
-  <div>
-    <%= form.label :email %>
-    <%= form.email_field :email %>
+  <div class="field-row">
+    <div class="field">
+      <%= form.label :phone %>
+      <%= form.telephone_field :phone, required: true, maxlength: 40 %>
+    </div>
+
+    <div class="field">
+      <%= form.label :email %>
+      <%= form.email_field :email %>
+    </div>
   </div>
 
-  <div>
-    <%= form.label :phone %>
-    <%= form.telephone_field :phone, required: true %>
-  </div>
-
-  <div>
+  <div class="field">
     <%= form.label :address, "Service address" %>
-    <%= form.text_area :address, required: true, rows: 3 %>
+    <%= form.text_area :address, required: true, rows: 3, maxlength: 500 %>
   </div>
 
-  <div>
+  <div class="field">
     <%= form.label :notes, "Internal notes" %>
-    <%= form.text_area :notes, rows: 4 %>
+    <%= form.text_area :notes, rows: 4, maxlength: 2000 %>
+    <p class="hint">Visible to staff only, including the technician on the job. Never shown to the customer.</p>
   </div>
 
-  <%= form.submit customer.new_record? ? "Create customer" : "Save changes" %>
-  <%= link_to "Cancel", customers_path %>
+  <div class="form__actions">
+    <%= form.submit customer.new_record? ? "Create customer" : "Save changes", class: "btn btn--primary" %>
+    <%= link_to "Cancel", customer.new_record? ? customers_path : customer_path(customer), class: "btn btn--quiet" %>
+  </div>
 <% end %>

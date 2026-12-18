@@ -1,0 +1,49 @@
+<% content_for :title, "Schedule · FieldTrack" %>
+
+<%= live_job_updates %>
+
+<div class="page-header">
+  <h1>Schedule</h1>
+</div>
+
+<%# Moving between days swaps only this frame and updates the address bar. %>
+<%= turbo_frame_tag "schedule", data: { turbo_action: "advance" } do %>
+  <div class="daynav">
+    <%= link_to "← Previous day", schedule_path(date: (@schedule.date - 1).iso8601), class: "btn btn--quiet" %>
+
+    <div class="daynav__current">
+      <strong><%= long_date(@schedule.date) %></strong>
+      <span class="muted"><%= pluralize(@schedule.booked_count, "job") %> booked</span>
+    </div>
+
+    <%= form_with url: schedule_path, method: :get, class: "daynav__jump", data: { controller: "autosubmit" } do |form| %>
+      <%= form.label :date, "Go to date", class: "visually-hidden" %>
+      <%= form.date_field :date, value: @schedule.date.iso8601, data: { action: "change->autosubmit#now" } %>
+      <%= form.submit "Go", name: nil, class: "btn btn--quiet", data: { autosubmit_target: "fallback" } %>
+    <% end %>
+
+    <% unless @schedule.today? %>
+      <%= link_to "Today", schedule_path, class: "btn btn--quiet" %>
+    <% end %>
+
+    <%= link_to "Next day →", schedule_path(date: (@schedule.date + 1).iso8601), class: "btn btn--quiet" %>
+
+    <% if Current.user.office? %>
+      <%= link_to "Book job", new_job_path(date: @schedule.date.iso8601), class: "btn btn--primary", data: { turbo_frame: "_top" } %>
+    <% end %>
+  </div>
+
+  <div class="card card--flush">
+    <%= render "schedules/board", schedule: @schedule, can_book: Current.user.office? %>
+  </div>
+
+  <h2 class="section-title">All jobs this day</h2>
+
+  <% if @schedule.jobs.any? %>
+    <div class="card card--flush">
+      <%= render "jobs/table", jobs: @schedule.jobs %>
+    </div>
+  <% else %>
+    <p class="empty">Nothing booked for this day.</p>
+  <% end %>
+<% end %>
